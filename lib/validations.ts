@@ -11,6 +11,15 @@ const requiredString = (label: string) =>
 
 const numericString = z.union([z.string(), z.number()]);
 
+const optionalNumericString = numericString
+  .optional()
+  .transform((value) => (value === undefined || value === "" ? undefined : String(value)));
+
+const optionalDate = z.preprocess(
+  (value) => (value === "" || value === null || value === undefined ? undefined : value),
+  z.coerce.date().optional(),
+);
+
 const intField = (label: string) =>
   z.coerce.number({ required_error: `${label} is required` }).int().min(0);
 
@@ -91,8 +100,8 @@ export const reportHeaderSchema = z.object({
   siteId: requiredString("Site"),
   date: z.coerce.date({ required_error: "Report date is required" }),
   reportType: z.nativeEnum(ReportType),
-  weekStartDate: z.coerce.date().optional(),
-  weekEndDate: z.coerce.date().optional(),
+  weekStartDate: optionalDate,
+  weekEndDate: optionalDate,
 });
 
 export const labourEntrySchema = z.object({
@@ -116,16 +125,32 @@ export const labourPaymentSchema = z.object({
 
 export const materialReceivedSchema = z.object({
   slNo: intField("Serial number"),
-  item: requiredString("Item"),
+  item: optionalString,
   supplier: optionalString,
-  qty: numericString.optional().transform((value) => (value === undefined ? undefined : String(value))),
+  qty: optionalNumericString,
+}).superRefine((data, ctx) => {
+  if ((data.supplier || data.qty) && !data.item) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Item is required when material received details are entered",
+      path: ["item"],
+    });
+  }
 });
 
 export const materialConsumedSchema = z.object({
   slNo: intField("Serial number"),
-  item: requiredString("Item"),
-  consumption: numericString.optional().transform((value) => (value === undefined ? undefined : String(value))),
+  item: optionalString,
+  consumption: optionalNumericString,
   work: optionalString,
+}).superRefine((data, ctx) => {
+  if ((data.consumption || data.work) && !data.item) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Item is required when material consumption details are entered",
+      path: ["item"],
+    });
+  }
 });
 
 export const reportSchema = reportHeaderSchema.extend({
@@ -140,8 +165,8 @@ export const reportFiltersSchema = z.object({
   supervisorId: optionalString,
   status: z.nativeEnum(ReportStatus).optional(),
   reportType: z.nativeEnum(ReportType).optional(),
-  dateFrom: z.coerce.date().optional(),
-  dateTo: z.coerce.date().optional(),
+  dateFrom: optionalDate,
+  dateTo: optionalDate,
   search: optionalString,
 });
 

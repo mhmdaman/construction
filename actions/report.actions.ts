@@ -7,7 +7,13 @@ import { rejectReportSchema, reportFiltersSchema, reportSchema } from "@/lib/val
 
 import { fail, ok, parseInput, requireOrgId, requireSession, revalidateApp } from "./_utils";
 
-const reportRevalidatePaths = ["/", "/reports", "/dashboard"];
+const reportRevalidatePaths = [
+  "/",
+  "/admin/dashboard",
+  "/admin/reports",
+  "/supervisor/dashboard",
+  "/supervisor/reports",
+];
 
 const reportInclude = {
   site: true,
@@ -85,26 +91,42 @@ function labourPaymentData(input: ReportFormInput) {
   }));
 }
 
+function hasValue(value: unknown) {
+  return value !== undefined && value !== null && String(value).trim().length > 0;
+}
+
 function materialReceivedData(input: ReportFormInput) {
-  return input.materialsReceived.map((material) => ({
-    slNo: material.slNo,
-    item: material.item,
-    supplier: material.supplier ?? null,
-    qty: material.qty ?? null,
-  }));
+  return input.materialsReceived
+    .filter((material) => hasValue(material.item) || hasValue(material.supplier) || hasValue(material.qty))
+    .map((material) => ({
+      slNo: material.slNo,
+      item: material.item ?? "",
+      supplier: material.supplier ?? null,
+      qty: material.qty ?? null,
+    }));
 }
 
 function materialConsumedData(input: ReportFormInput) {
-  return input.materialsConsumed.map((material) => ({
-    slNo: material.slNo,
-    item: material.item,
-    consumption: material.consumption ?? null,
-    work: material.work ?? null,
-  }));
+  return input.materialsConsumed
+    .filter((material) => hasValue(material.item) || hasValue(material.consumption) || hasValue(material.work))
+    .map((material) => ({
+      slNo: material.slNo,
+      item: material.item ?? "",
+      consumption: material.consumption ?? null,
+      work: material.work ?? null,
+    }));
 }
 
 function revalidateReport(reportId?: string) {
-  revalidateApp(reportId ? [...reportRevalidatePaths, `/reports/${reportId}`] : reportRevalidatePaths);
+  revalidateApp(
+    reportId
+      ? [
+          ...reportRevalidatePaths,
+          `/admin/reports/${reportId}`,
+          `/supervisor/reports/${reportId}`,
+        ]
+      : reportRevalidatePaths,
+  );
 }
 
 export async function createReport(formData: FormData | Record<string, unknown>) {
@@ -116,6 +138,9 @@ export async function createReport(formData: FormData | Record<string, unknown>)
 
   const assigned = await verifySupervisorAssigned(input.data.siteId, session.data.user.id);
   if (!assigned.success) return assigned;
+
+  const materialsReceived = materialReceivedData(input.data);
+  const materialsConsumed = materialConsumedData(input.data);
 
   const report = await db.$transaction((tx) =>
     tx.report.create({
@@ -134,8 +159,12 @@ export async function createReport(formData: FormData | Record<string, unknown>)
         worksCompleted: input.data.worksCompleted ?? null,
         labourEntries: { createMany: { data: labourEntryData(input.data) } },
         labourPayments: { createMany: { data: labourPaymentData(input.data) } },
-        materialsReceived: { createMany: { data: materialReceivedData(input.data) } },
-        materialsConsumed: { createMany: { data: materialConsumedData(input.data) } },
+        ...(materialsReceived.length
+          ? { materialsReceived: { createMany: { data: materialsReceived } } }
+          : {}),
+        ...(materialsConsumed.length
+          ? { materialsConsumed: { createMany: { data: materialsConsumed } } }
+          : {}),
       }),
       include: reportInclude,
     }),
@@ -165,6 +194,9 @@ export async function updateReport(reportId: string, formData: FormData | Record
   const assigned = await verifySupervisorAssigned(input.data.siteId, session.data.user.id);
   if (!assigned.success) return assigned;
 
+  const materialsReceived = materialReceivedData(input.data);
+  const materialsConsumed = materialConsumedData(input.data);
+
   const report = await db.$transaction(async (tx) => {
     await tx.labourEntry.deleteMany({ where: { reportId } });
     await tx.labourPayment.deleteMany({ where: { reportId } });
@@ -188,8 +220,12 @@ export async function updateReport(reportId: string, formData: FormData | Record
         adminNote: null,
         labourEntries: { createMany: { data: labourEntryData(input.data) } },
         labourPayments: { createMany: { data: labourPaymentData(input.data) } },
-        materialsReceived: { createMany: { data: materialReceivedData(input.data) } },
-        materialsConsumed: { createMany: { data: materialConsumedData(input.data) } },
+        ...(materialsReceived.length
+          ? { materialsReceived: { createMany: { data: materialsReceived } } }
+          : {}),
+        ...(materialsConsumed.length
+          ? { materialsConsumed: { createMany: { data: materialsConsumed } } }
+          : {}),
       },
       include: reportInclude,
     });

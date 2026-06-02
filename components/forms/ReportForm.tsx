@@ -43,6 +43,7 @@ type ReportFormProps = {
 export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
   const router = useRouter();
   const [pendingAction, setPendingAction] = useState<"draft" | "submit" | null>(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const defaultValues = useMemo(() => reportDefaultValues(sites, report), [sites, report]);
@@ -77,6 +78,7 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
 
     if (!saved.success) {
       toast.error(saved.error);
+      setIsConfirmOpen(false);
       return;
     }
 
@@ -84,6 +86,7 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
       const submitted = await submitReport(saved.data.id);
       if (!submitted.success) {
         toast.error(submitted.error);
+        setIsConfirmOpen(false);
         return;
       }
       toast.success("Report submitted");
@@ -91,6 +94,7 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
       toast.success("Report saved");
     }
 
+    setIsConfirmOpen(false);
     router.push("/supervisor/reports");
     router.refresh();
   };
@@ -224,6 +228,8 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
               SAVE AS DRAFT
             </button>
             <ConfirmDialog
+              open={isConfirmOpen}
+              onOpenChange={setIsConfirmOpen}
               title="Submit report?"
               description="You cannot edit after submission."
               confirmLabel="Submit report"
@@ -239,7 +245,10 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
                 </button>
               }
               onConfirm={() => {
-                void handleSubmit(runSubmit(true))();
+                void handleSubmit(
+                  runSubmit(true),
+                  () => setIsConfirmOpen(false) // Close dialog on validation error
+                )();
               }}
             />
           </div>
