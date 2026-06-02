@@ -1,0 +1,266 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  SUPERVISOR
+}
+
+enum ReportType {
+  DAILY
+  WEEKLY
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum LabourType {
+  MALE
+  FEMALE
+  OTHER
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Organisation
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  logoUrl   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  users User[]
+  sites Site[]
+
+  @@map("organisations")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// User
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(SUPERVISOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Organisation FK
+  orgId String
+  org   Organisation @relation(fields: [orgId], references: [id])
+
+  // Relations
+  supervisorSites SiteSupervisor[]
+  reports         Report[]         @relation("ReportSupervisor")
+  approvedReports Report[]         @relation("ReportApprover")
+
+  @@index([orgId])
+  @@index([email])
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Site
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Site {
+  id       String  @id @default(cuid())
+  name     String
+  location String?
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Organisation FK
+  orgId String
+  org   Organisation @relation(fields: [orgId], references: [id])
+
+  // Relations
+  supervisors SiteSupervisor[]
+  reports     Report[]
+
+  @@index([orgId])
+  @@map("sites")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SiteSupervisor  (join table — composite PK)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model SiteSupervisor {
+  siteId       String
+  supervisorId String
+
+  site       Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  supervisor User @relation(fields: [supervisorId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now())
+
+  @@id([siteId, supervisorId])
+  @@index([supervisorId])
+  @@map("site_supervisors")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Report
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Report {
+  id   String @id @default(cuid())
+  orgId String
+
+  // Site FK
+  siteId String
+  site   Site   @relation(fields: [siteId], references: [id])
+
+  // Supervisor FK
+  supervisorId String
+  supervisor   User   @relation("ReportSupervisor", fields: [supervisorId], references: [id])
+
+  // Report meta
+  reportType ReportType   @default(DAILY)
+  status     ReportStatus @default(DRAFT)
+  date       DateTime     @db.Date
+
+  // Weekly-specific (null for DAILY)
+  weekStartDate DateTime? @db.Date
+  weekEndDate   DateTime? @db.Date
+
+  // Content
+  projectName     String?
+  location        String?
+  worksPlanned    String?
+  worksCompleted  String?
+  adminNote       String?
+
+  // Approval
+  approvedById String?
+  approvedBy   User?   @relation("ReportApprover", fields: [approvedById], references: [id])
+  approvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Child relations — all cascade on Report delete
+  labourEntries     LabourEntry[]
+  labourPayments    LabourPayment[]
+  materialsReceived MaterialReceived[]
+  materialsConsumed MaterialConsumed[]
+
+  @@index([orgId])
+  @@index([siteId])
+  @@index([supervisorId])
+  @@index([date])
+  @@index([status])
+  @@map("reports")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LabourEntry
+// ─────────────────────────────────────────────────────────────────────────────
+
+model LabourEntry {
+  id               String  @id @default(cuid())
+  slNo             Int
+  customerName     String?
+  skilledLabour    Int     @default(0)
+  unskilledMale    Int     @default(0)
+  unskilledFemale  Int     @default(0)
+  workDone         String?
+  remarks          String?
+
+  // Report FK — cascade delete
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("labour_entries")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LabourPayment
+// ─────────────────────────────────────────────────────────────────────────────
+
+model LabourPayment {
+  id         String     @id @default(cuid())
+  labourType LabourType @default(MALE)
+  itemOfWork String?
+  nos        Int        @default(0)
+  rate       Decimal    @default(0) @db.Decimal(12, 2)
+  payment    Decimal    @default(0) @db.Decimal(12, 2)
+  remarks    String?
+
+  // Report FK — cascade delete
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("labour_payments")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MaterialReceived
+// ─────────────────────────────────────────────────────────────────────────────
+
+model MaterialReceived {
+  id       String  @id @default(cuid())
+  slNo     Int
+  item     String
+  supplier String?
+  qty      String?
+
+  // Report FK — cascade delete
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("materials_received")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MaterialConsumed
+// ─────────────────────────────────────────────────────────────────────────────
+
+model MaterialConsumed {
+  id          String  @id @default(cuid())
+  slNo        Int
+  item        String
+  consumption String?
+  work        String?
+
+  // Report FK — cascade delete
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("materials_consumed")
+}

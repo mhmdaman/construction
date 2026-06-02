@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Google Fonts
+───────────────────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   CSS Design Tokens (shadcn/ui compatible)
+───────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Background / Foreground */
+    --background:        0 0% 98%;
+    --foreground:        220 20% 10%;
+
+    /* Card */
+    --card:              0 0% 100%;
+    --card-foreground:   220 20% 10%;
+
+    /* Popover */
+    --popover:           0 0% 100%;
+    --popover-foreground: 220 20% 10%;
+
+    /* Primary — Brand Blue */
+    --primary:           221 73% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary */
+    --secondary:         220 14% 93%;
+    --secondary-foreground: 220 20% 14%;
+
+    /* Muted */
+    --muted:             220 14% 95%;
+    --muted-foreground:  220 9% 46%;
+
+    /* Accent */
+    --accent:            221 90% 96%;
+    --accent-foreground: 221 73% 30%;
+
+    /* Destructive */
+    --destructive:       0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Border / Input / Ring */
+    --border:            220 13% 88%;
+    --input:             220 13% 88%;
+    --ring:              221 73% 45%;
+
+    /* Border radius */
+    --radius:            0.625rem;
+
+    /* Font */
+    --font-inter:        'Inter', sans-serif;
+    --font-jetbrains:    'JetBrains Mono', monospace;
+
+    /* Sidebar */
+    --sidebar-background:     220 30% 15%;
+    --sidebar-foreground:     220 14% 85%;
+    --sidebar-primary:        221 73% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent:         220 28% 22%;
+    --sidebar-accent-foreground: 220 14% 90%;
+    --sidebar-border:         220 24% 22%;
+    --sidebar-ring:           221 73% 55%;
+  }
+
+  .dark {
+    --background:        220 22% 8%;
+    --foreground:        220 14% 93%;
+
+    --card:              220 20% 11%;
+    --card-foreground:   220 14% 93%;
+
+    --popover:           220 20% 11%;
+    --popover-foreground: 220 14% 93%;
+
+    --primary:           221 73% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary:         220 18% 18%;
+    --secondary-foreground: 220 14% 88%;
+
+    --muted:             220 18% 16%;
+    --muted-foreground:  220 9% 55%;
+
+    --accent:            221 40% 22%;
+    --accent-foreground: 221 73% 75%;
+
+    --destructive:       0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border:            220 18% 20%;
+    --input:             220 18% 20%;
+    --ring:              221 73% 58%;
+
+    --sidebar-background:     220 28% 7%;
+    --sidebar-foreground:     220 14% 80%;
+    --sidebar-primary:        221 73% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent:         220 26% 13%;
+    --sidebar-accent-foreground: 220 14% 88%;
+    --sidebar-border:         220 22% 14%;
+    --sidebar-ring:           221 73% 58%;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Base resets
+───────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-inter);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus ring reset — shadcn handles per-component */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar        { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track  { @apply bg-muted; }
+  ::-webkit-scrollbar-thumb  { @apply bg-muted-foreground/30 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground/50; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Utility classes
+───────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Gradient backgrounds */
+  .bg-brand-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(221 73% 35%) 100%);
+  }
+
+  .bg-hero-gradient {
+    background: linear-gradient(
+      160deg,
+      hsl(221 73% 45% / 0.08) 0%,
+      hsl(221 73% 45% / 0.02) 50%,
+      transparent 100%
+    );
+  }
+
+  /* Glassmorphism card */
+  .glass {
+    background: hsl(var(--card) / 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border) / 0.6);
+  }
+
+  /* Shimmer loading skeleton */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--muted-foreground) / 0.1) 50%,
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Status badge colours */
+  .status-draft      { @apply bg-muted      text-muted-foreground; }
+  .status-submitted  { @apply bg-blue-100   text-blue-700 dark:bg-blue-900/30 dark:text-blue-300; }
+  .status-approved   { @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300; }
+  .status-rejected   { @apply bg-red-100    text-red-700   dark:bg-red-900/30   dark:text-red-300; }
+
+  /* Truncate text safely */
+  .truncate-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
