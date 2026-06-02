@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { Role } from "@prisma/client";
 
 /**
  * Root page — immediately redirects authenticated users to the dashboard,
@@ -10,7 +11,15 @@ export default async function RootPage() {
   const session = await auth();
 
   if (session?.user) {
-    redirect("/dashboard");
+    if (session.user.role === Role.SUPER_ADMIN) {
+      redirect("/superadmin/dashboard");
+    }
+
+    if (session.user.role === Role.SUPERVISOR) {
+      redirect("/supervisor/dashboard");
+    }
+
+    redirect("/admin/dashboard");
   }
 
   redirect("/login");

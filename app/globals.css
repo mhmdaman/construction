@@ -118,6 +118,9 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-inter);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -139,6 +142,16 @@
   ::-webkit-scrollbar-track  { @apply bg-muted; }
   ::-webkit-scrollbar-thumb  { @apply bg-muted-foreground/30 rounded-full; }
   ::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground/50; }
+
+  /* Smooth responsive layout transitions */
+  main, section, article, aside, nav, header {
+    transition: padding 0.3s ease, margin 0.3s ease;
+  }
+
+  /* Smooth grid/flex reflow on resize */
+  .grid, [class*="grid-cols"] {
+    transition: gap 0.3s ease;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -191,5 +204,51 @@
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+  }
+
+  .scanline-hud {
+    background-image: var(
+      --hud-scanline,
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255, 255, 255, 0.01) 2px,
+        rgba(255, 255, 255, 0.01) 4px
+      )
+    );
+  }
+
+  /* Smooth page entrance */
+  .page-enter {
+    animation: page-fade-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* GPU-accelerated smooth transitions */
+  .smooth-transform {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Smooth responsive text scaling */
+  .fluid-text-lg {
+    font-size: clamp(0.875rem, 1.5vw, 1.125rem);
+  }
+
+  .fluid-text-xl {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+}
+
+/* Smooth page transition keyframe */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
