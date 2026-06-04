@@ -69,7 +69,7 @@ function SidebarBody({ navItems, userName, headerLabel, rejectedCount, onLogout 
           <HardHat className="h-4 w-4 text-white" strokeWidth={1.5} />
           <div className="leading-none">
             <span className="block text-sm font-bold uppercase tracking-widest text-white">
-              MANJUMMEL
+              SITESYNC
             </span>
             <span className="mt-1 block text-xs uppercase tracking-widest text-[#666]">
               REPORTS
@@ -144,7 +144,7 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "hidden h-screen w-64 shrink-0 border-r border-[#222] bg-[#111] transition-all duration-300 ease-smooth-out lg:block",
+        "hidden sticky top-0 h-screen w-64 shrink-0 border-r border-[#222] bg-[#111] transition-all duration-300 ease-smooth-out lg:block",
         className,
       )}
     >

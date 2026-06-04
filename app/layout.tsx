@@ -13,13 +13,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Manjummel Reports",
-    default: "Manjummel Daily Site Reporting Tool",
+    template: "%s | SiteSync",
+    default: "SiteSync — Daily Site Reporting Tool",
   },
   description:
     "Streamline daily and weekly construction site reporting — track labour, materials, and approvals in real time.",
   keywords: ["construction", "site report", "daily report", "labour tracking", "materials", "supervisor"],
-  authors: [{ name: "Manjummel Construction" }],
+  authors: [{ name: "SiteSync" }],
   robots: "noindex, nofollow",          // internal app — no public indexing
   icons: {
     icon: "/favicon.ico",

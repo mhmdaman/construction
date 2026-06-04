@@ -109,7 +109,12 @@ export function OrgDetailTabs({
       header: "ACTIONS",
       cell: ({ row }) => (
         <div className="flex flex-wrap gap-2">
-          <SuperAdminSiteDialog site={row.original} orgId={orgId} />
+          <SuperAdminSiteDialog 
+            site={row.original} 
+            orgId={orgId} 
+            supervisors={supervisors}
+            assignedIds={row.original.supervisors}
+          />
           <ToggleSiteButton siteId={row.original.id} active={row.original.isActive} />
         </div>
       ),
@@ -150,7 +155,7 @@ export function OrgDetailTabs({
       </Tabs.Content>
       <Tabs.Content value="sites" className="space-y-3">
         <div className="flex justify-end">
-          <SuperAdminSiteDialog orgId={orgId} triggerLabel="ADD SITE +" />
+          <SuperAdminSiteDialog orgId={orgId} triggerLabel="ADD SITE +" supervisors={supervisors} />
         </div>
         <DataTable data={sites} columns={siteColumns} searchPlaceholder="Search sites" />
       </Tabs.Content>

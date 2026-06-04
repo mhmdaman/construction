@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, forwardRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Loader2, Pencil, Power, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -46,30 +46,22 @@ const inputClass =
 const labelClass = "space-y-1";
 const labelTextClass = "block text-xs uppercase tracking-widest text-[#666]";
 
-function HudButton({
-  children,
-  className,
-  disabled,
-  onClick,
-  type = "button",
-}: {
-  children: React.ReactNode;
-  className?: string | undefined;
-  disabled?: boolean | undefined;
-  onClick?: (() => void) | undefined;
-  type?: "button" | "submit" | undefined;
-}) {
-  return (
-    <button
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(buttonClass, className)}
-    >
-      {children}
-    </button>
-  );
-}
+export const HudButton = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+  ({ children, className, disabled, type = "button", ...props }, ref) => {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        disabled={disabled}
+        className={cn(buttonClass, className)}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  }
+);
+HudButton.displayName = "HudButton";
 
 function DialogFrame({
   open,
@@ -85,7 +77,7 @@ function DialogFrame({
   return (
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-      <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
+      <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
         <Dialog.Title className="text-sm font-bold uppercase tracking-widest text-white">
           {title}
         </Dialog.Title>
@@ -303,13 +295,18 @@ export function SuperAdminSiteDialog({
   site,
   orgId,
   triggerLabel,
+  supervisors = [],
+  assignedIds = [],
 }: {
   site?: SiteForm | undefined;
   orgId: string;
   triggerLabel?: string | undefined;
+  supervisors?: { id: string; name: string }[] | undefined;
+  assignedIds?: string[] | undefined;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>(assignedIds);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -322,6 +319,7 @@ export function SuperAdminSiteDialog({
           className="mt-5 space-y-4"
           action={(formData) => {
             formData.set("orgId", orgId);
+            selected.forEach((id) => formData.append("supervisorIds", id));
             startTransition(async () => {
               const result = site?.id ? await updateSite(site.id, formData) : await createSite(formData);
               if (result.success) {
@@ -342,6 +340,34 @@ export function SuperAdminSiteDialog({
             <span className={labelTextClass}>Location</span>
             <input name="location" defaultValue={site?.location ?? ""} className={inputClass} />
           </label>
+
+          {supervisors.length > 0 && (
+            <div className="mt-4">
+              <span className={labelTextClass}>Assign Supervisors</span>
+              <div className="mt-2 max-h-48 space-y-2 overflow-y-auto border border-[#222] bg-[#0a0a0a] p-3">
+                {supervisors.map((supervisor) => (
+                  <label
+                    key={supervisor.id}
+                    className="flex cursor-pointer items-center gap-3 text-sm text-[#ccc]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(supervisor.id)}
+                      onChange={(event) => {
+                        setSelected((current) =>
+                          event.target.checked
+                            ? [...current, supervisor.id]
+                            : current.filter((id) => id !== supervisor.id),
+                        );
+                      }}
+                    />
+                    <span>{supervisor.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="flex justify-end gap-2">
             <HudButton onClick={() => setOpen(false)}>Cancel</HudButton>
             <HudButton type="submit" disabled={pending} className="border-white text-white">

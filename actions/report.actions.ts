@@ -458,8 +458,8 @@ export async function getDashboardStats(orgId: string) {
     db.report.count({ where: { orgId, status: ReportStatus.REJECTED } }),
     db.site.count({ where: { orgId } }),
     db.report.findMany({
-      where: { orgId, date: { gte: sevenDaysAgo } },
-      select: { date: true },
+      where: { orgId, createdAt: { gte: sevenDaysAgo } },
+      select: { createdAt: true },
     }),
     db.report.groupBy({
       by: ["status"],
@@ -473,7 +473,7 @@ export async function getDashboardStats(orgId: string) {
     const key = dateKey(date);
     return {
       date: key,
-      count: lastSevenReports.filter((report) => dateKey(report.date) === key).length,
+      count: lastSevenReports.filter((report) => dateKey(report.createdAt) === key).length,
     };
   });
 

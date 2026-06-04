@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const navItems: NavItem[] = [
     { icon: "dashboard", label: "Admin DB", href: "/admin/dashboard" },
-    { icon: "dashboard", label: "Supervisor DB", href: "/supervisor/dashboard" },
+
     { icon: "reports", label: "Reports", href: "/admin/reports", badge: pendingCount },
     { icon: "sites", label: "Sites", href: "/admin/sites" },
     { icon: "team", label: "Team", href: "/admin/team" },
@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Sidebar navItems={navItems} userName={user.name} />
         <div className="min-w-0 flex-1">
           <Header
-            breadcrumbs={["MANJUMMEL", "ADMIN"]}
+            breadcrumbs={["SITESYNC", "ADMIN"]}
             user={{ name: user.name, role: user.role }}
             navItems={navItems}
           />

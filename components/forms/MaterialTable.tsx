@@ -39,8 +39,16 @@ function MaterialReceivedTable() {
         <table className="w-full min-w-[620px] border border-[#222]">
           <thead>
             <tr className="bg-[#0a0a0a] text-xs uppercase tracking-widest text-[#666]">
-              {["SL.NO", "ITEMS", "SUPPLIER", "QTY", ""].map((header) => (
-                <th key={header} className="border border-[#222] p-2 text-left font-normal">{header}</th>
+              {[
+                { label: "SL.NO", className: "w-12" },
+                { label: "ITEMS", className: "" },
+                { label: "SUPPLIER", className: "" },
+                { label: "QTY", className: "" },
+                { label: "", className: "w-10" }
+              ].map((header) => (
+                <th key={header.label} className={`border border-[#222] p-2 text-left font-normal ${header.className}`}>
+                  {header.label}
+                </th>
               ))}
             </tr>
           </thead>
@@ -48,7 +56,7 @@ function MaterialReceivedTable() {
             {fields.map((field, index) => (
               <tr key={field.id}>
                 <td className="border border-[#222] p-1">
-                  <input {...register(`materialsReceived.${index}.slNo`, { valueAsNumber: true })} readOnly className={`${inputClass} min-w-16 text-[#444]`} />
+                  <input {...register(`materialsReceived.${index}.slNo`, { valueAsNumber: true })} readOnly className={`${inputClass} !min-w-10 !w-10 !px-1 text-center text-[#444]`} />
                 </td>
                 <td className="border border-[#222] p-1">
                   <input {...register(`materialsReceived.${index}.item`)} className={inputClass} />
@@ -102,8 +110,16 @@ function MaterialConsumedTable() {
         <table className="w-full min-w-[620px] border border-[#222]">
           <thead>
             <tr className="bg-[#0a0a0a] text-xs uppercase tracking-widest text-[#666]">
-              {["SL.NO", "ITEM", "CONS.", "WORK", ""].map((header) => (
-                <th key={header} className="border border-[#222] p-2 text-left font-normal">{header}</th>
+              {[
+                { label: "SL.NO", className: "w-12" },
+                { label: "ITEM", className: "" },
+                { label: "CONS.", className: "" },
+                { label: "WORK", className: "" },
+                { label: "", className: "w-10" }
+              ].map((header) => (
+                <th key={header.label} className={`border border-[#222] p-2 text-left font-normal ${header.className}`}>
+                  {header.label}
+                </th>
               ))}
             </tr>
           </thead>
@@ -111,7 +127,7 @@ function MaterialConsumedTable() {
             {fields.map((field, index) => (
               <tr key={field.id}>
                 <td className="border border-[#222] p-1">
-                  <input {...register(`materialsConsumed.${index}.slNo`, { valueAsNumber: true })} readOnly className={`${inputClass} min-w-16 text-[#444]`} />
+                  <input {...register(`materialsConsumed.${index}.slNo`, { valueAsNumber: true })} readOnly className={`${inputClass} !min-w-10 !w-10 !px-1 text-center text-[#444]`} />
                 </td>
                 <td className="border border-[#222] p-1">
                   <input {...register(`materialsConsumed.${index}.item`)} className={inputClass} />
@@ -140,7 +156,7 @@ function MaterialConsumedTable() {
 
 export function MaterialTable() {
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="flex flex-col gap-6">
       <MaterialReceivedTable />
       <MaterialConsumedTable />
     </div>

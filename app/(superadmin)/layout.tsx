@@ -21,8 +21,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   const user = await requireSuperAdmin();
   const navItems: NavItem[] = [
     { icon: "dashboard", label: "Super Admin DB", href: "/superadmin/dashboard" },
-    { icon: "dashboard", label: "Admin DB", href: "/admin/dashboard" },
-    { icon: "dashboard", label: "Supervisor DB", href: "/supervisor/dashboard" },
+
     { icon: "organisations", label: "Organisations", href: "/superadmin/organisations" },
     { icon: "users", label: "Users", href: "/superadmin/users" },
     { icon: "settings", label: "Settings", href: "/superadmin/settings" },
@@ -34,7 +33,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
         <Sidebar navItems={navItems} userName={user.name} headerLabel="SUPER ADMIN" />
         <div className="min-w-0 flex-1">
           <Header
-            breadcrumbs={["MANJUMMEL", "SUPER ADMIN"]}
+            breadcrumbs={["SITESYNC", "SUPER ADMIN"]}
             user={{ name: user.name, role: user.role }}
             navItems={navItems}
             sidebarHeaderLabel="SUPER ADMIN"

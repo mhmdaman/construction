@@ -1,5 +1,23 @@
 import { LabourType, ReportType } from "@prisma/client";
 
+export const WORK_TYPES = [
+  "Carpentry",
+  "Welding",
+  "Piling",
+  "Cleaning",
+  "Masonry",
+  "Plumbing",
+  "Electrical",
+  "Painting",
+  "Steel Fixing",
+  "Shuttering",
+  "Concrete Work",
+  "Excavation",
+  "Tiling",
+  "Scaffolding",
+  "Other",
+] as const;
+
 export type SiteOption = {
   id: string;
   name: string;
@@ -103,7 +121,7 @@ function dateInputValue(date: Date | null | undefined) {
 
 export const emptyLabourEntry = (slNo = 1): LabourEntryForm => ({
   slNo,
-  customerName: "",
+  customerName: WORK_TYPES[0],
   skilledLabour: 0,
   unskilledMale: 0,
   unskilledFemale: 0,
@@ -125,11 +143,14 @@ export const emptyMaterialConsumed = (slNo = 1): MaterialConsumedForm => ({
   work: "",
 });
 
-export const defaultLabourPayments: LabourPaymentForm[] = [
-  { labourType: LabourType.MALE, itemOfWork: "", nos: 0, rate: 0, payment: 0, remarks: "" },
-  { labourType: LabourType.FEMALE, itemOfWork: "", nos: 0, rate: 0, payment: 0, remarks: "" },
-  { labourType: LabourType.OTHER, itemOfWork: "", nos: 0, rate: 0, payment: 0, remarks: "" },
-];
+export const emptyLabourPayment = (): LabourPaymentForm => ({
+  labourType: LabourType.OTHER,
+  itemOfWork: WORK_TYPES[0],
+  nos: 0,
+  rate: 0,
+  payment: 0,
+  remarks: "",
+});
 
 export function reportDefaultValues(
   sites: SiteOption[],
@@ -147,7 +168,7 @@ export function reportDefaultValues(
       weekStartDate: "",
       weekEndDate: "",
       labourEntries: [emptyLabourEntry()],
-      labourPayments: defaultLabourPayments,
+      labourPayments: [emptyLabourPayment()],
       materialsReceived: [emptyMaterialReceived()],
       materialsConsumed: [emptyMaterialConsumed()],
     };
@@ -166,7 +187,7 @@ export function reportDefaultValues(
     labourEntries: report.labourEntries.length
       ? report.labourEntries.map((entry, index) => ({
           slNo: index + 1,
-          customerName: entry.customerName ?? "",
+          customerName: entry.customerName ?? WORK_TYPES[0],
           skilledLabour: entry.skilledLabour,
           unskilledMale: entry.unskilledMale,
           unskilledFemale: entry.unskilledFemale,
@@ -174,19 +195,16 @@ export function reportDefaultValues(
           remarks: entry.remarks ?? "",
         }))
       : [emptyLabourEntry()],
-    labourPayments: defaultLabourPayments.map((row) => {
-      const existing = report.labourPayments.find((payment) => payment.labourType === row.labourType);
-      return existing
-        ? {
-            labourType: existing.labourType,
-            itemOfWork: existing.itemOfWork ?? "",
-            nos: existing.nos,
-            rate: Number(existing.rate),
-            payment: Number(existing.payment),
-            remarks: existing.remarks ?? "",
-          }
-        : row;
-    }),
+    labourPayments: report.labourPayments.length
+      ? report.labourPayments.map((payment) => ({
+          labourType: payment.labourType,
+          itemOfWork: payment.itemOfWork ?? WORK_TYPES[0],
+          nos: payment.nos,
+          rate: Number(payment.rate),
+          payment: Number(payment.payment),
+          remarks: payment.remarks ?? "",
+        }))
+      : [emptyLabourPayment()],
     materialsReceived: report.materialsReceived.length
       ? report.materialsReceived.map((material, index) => ({
           slNo: index + 1,

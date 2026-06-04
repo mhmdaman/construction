@@ -30,11 +30,6 @@ const columns: ColumnDef<ReportData>[] = [
     header: "Type",
   },
   {
-    accessorKey: "projectName",
-    header: "Project Name",
-    cell: ({ row }) => row.original.projectName || "-",
-  },
-  {
     accessorKey: "site.name",
     header: "Site",
     cell: ({ row }) => row.original.site.name,
@@ -68,7 +63,7 @@ const columns: ColumnDef<ReportData>[] = [
           </Link>
           {canEdit && (
             <Link
-              href={`/supervisor/reports/${row.original.id}/edit`}
+              href={`/supervisor/reports/${row.original.id}`}
               className="text-xs uppercase tracking-widest text-[#666] hover:text-white transition-colors"
             >
               Edit
@@ -157,8 +152,8 @@ export function ReportsClient({ data }: { data: ReportData[] }) {
       <DataTable
         columns={columns}
         data={filteredData}
-        searchPlaceholder="Search projects..."
-        searchColumn="projectName"
+        searchPlaceholder="Search sites..."
+        searchColumn="site.name"
         emptyMessage="No reports found matching criteria"
       />
     </div>

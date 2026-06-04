@@ -33,7 +33,7 @@ export default async function AdminSitesPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="SITES" subtitle={`${sites.length} TOTAL`} breadcrumb="ADMIN / SITES" actions={<SiteDialog />} />
+      <PageHeader title="SITES" subtitle={`${sites.length} TOTAL`} breadcrumb="ADMIN / SITES" actions={<SiteDialog supervisors={supervisors} />} />
       <SitesClientTable data={sites} supervisors={supervisors} />
     </div>
   );

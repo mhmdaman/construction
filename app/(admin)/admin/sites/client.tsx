@@ -42,7 +42,11 @@ export function SitesClientTable({ data, supervisors }: { data: SiteRow[], super
       header: "ACTIONS",
       cell: ({ row }) => (
         <div className="flex flex-wrap gap-2">
-          <SiteDialog site={row.original} />
+          <SiteDialog 
+            site={row.original} 
+            supervisors={supervisors} 
+            assignedIds={row.original.supervisors.map((item) => item.supervisorId)} 
+          />
           <ManageSupervisorsDialog
             siteId={row.original.id}
             supervisors={supervisors}

@@ -45,11 +45,16 @@ export async function createSite(formData: FormData | Record<string, unknown>) {
 
   if (!scopedOrgId) return fail("Organisation is required");
 
+  const supervisorIds = formData instanceof FormData ? (formData.getAll("supervisorIds") as string[]) : [];
+
   const site = await db.site.create({
     data: {
       name: input.data.name,
       location: input.data.location ?? null,
       orgId: scopedOrgId,
+      supervisors: {
+        create: supervisorIds.map((id) => ({ supervisorId: id })),
+      },
     },
   });
 
@@ -72,12 +77,25 @@ export async function updateSite(siteId: string, formData: FormData | Record<str
     : await getScopedSite(siteId, orgId!.data);
   if (!site) return fail("Site not found");
 
-  const updated = await db.site.update({
-    where: { id: siteId },
-    data: {
-      name: input.data.name,
-      location: input.data.location ?? null,
-    },
+  const supervisorIds = formData instanceof FormData ? (formData.getAll("supervisorIds") as string[]) : [];
+
+  const updated = await db.$transaction(async (tx) => {
+    const s = await tx.site.update({
+      where: { id: siteId },
+      data: {
+        name: input.data.name,
+        location: input.data.location ?? null,
+      },
+    });
+
+    await tx.siteSupervisor.deleteMany({ where: { siteId } });
+    if (supervisorIds.length > 0) {
+      await tx.siteSupervisor.createMany({
+        data: supervisorIds.map((id) => ({ siteId, supervisorId: id })),
+        skipDuplicates: true,
+      });
+    }
+    return s;
   });
 
   revalidateApp([...siteRevalidatePaths, `/sites/${siteId}`]);

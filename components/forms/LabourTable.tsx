@@ -7,6 +7,7 @@ import {
   emptyLabourEntry,
   type LabourEntryForm,
   type ReportFormValues,
+  WORK_TYPES,
 } from "@/components/forms/report-form-types";
 
 const inputClass =
@@ -61,9 +62,18 @@ export function LabourTable() {
         <table className="w-full min-w-[980px] border border-[#222]">
           <thead>
             <tr className="bg-[#0a0a0a] text-xs uppercase tracking-widest text-[#666]">
-              {["SL.NO", "CUSTOMER'S NAME", "SKILLED", "UNSKILLED (M)", "UNSKILLED (F)", "WORK DONE", "REMARKS", ""].map((header) => (
-                <th key={header} className="border border-[#222] p-2 text-left font-normal">
-                  {header}
+              {[
+                { label: "SL.NO", className: "w-12" },
+                { label: "WORK TYPE", className: "w-48" },
+                { label: "SKILLED", className: "w-28" },
+                { label: "UNSKILLED (M)", className: "w-28" },
+                { label: "UNSKILLED (F)", className: "w-28" },
+                { label: "WORK DONE", className: "min-w-[250px]" },
+                { label: "REMARKS", className: "min-w-[250px]" },
+                { label: "", className: "w-10" },
+              ].map((header) => (
+                <th key={header.label} className={`border border-[#222] p-2 text-left font-normal ${header.className}`}>
+                  {header.label}
                 </th>
               ))}
             </tr>
@@ -75,11 +85,17 @@ export function LabourTable() {
                   <input
                     {...register(`labourEntries.${index}.slNo`, { valueAsNumber: true })}
                     readOnly
-                    className={`${inputClass} min-w-16 text-[#444]`}
+                    className={`${inputClass} !min-w-10 !w-10 !px-1 text-center text-[#444]`}
                   />
                 </td>
                 <td className="border border-[#222] p-1">
-                  <input {...register(`labourEntries.${index}.customerName`)} className={inputClass} />
+                  <select {...register(`labourEntries.${index}.customerName`)} className={inputClass}>
+                    {WORK_TYPES.map((workType) => (
+                      <option key={workType} value={workType}>
+                        {workType}
+                      </option>
+                    ))}
+                  </select>
                 </td>
                 {(["skilledLabour", "unskilledMale", "unskilledFemale"] as const).map((name) => (
                   <td key={name} className="border border-[#222] p-1">
@@ -92,10 +108,10 @@ export function LabourTable() {
                   </td>
                 ))}
                 <td className="border border-[#222] p-1">
-                  <input {...register(`labourEntries.${index}.workDone`)} className={inputClass} />
+                  <input {...register(`labourEntries.${index}.workDone`)} className={`${inputClass} !min-w-[250px]`} />
                 </td>
                 <td className="border border-[#222] p-1">
-                  <input {...register(`labourEntries.${index}.remarks`)} className={inputClass} />
+                  <input {...register(`labourEntries.${index}.remarks`)} className={`${inputClass} !min-w-[250px]`} />
                 </td>
                 <td className="border border-[#222] p-1 text-center">
                   {fields.length > 1 ? (

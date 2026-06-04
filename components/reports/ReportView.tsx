@@ -99,7 +99,7 @@ export function ReportView({ report }: { report: ReportViewData }) {
         <table className="w-full min-w-[760px] border-collapse">
           <tbody>
             <tr><Cell header colSpan={4}><div className="text-center text-white">SITE REPORT</div></Cell></tr>
-            <tr><Cell header>PROJECT NAME</Cell><Cell colSpan={3}>{report.projectName ?? "-"}</Cell></tr>
+
             <tr>
               <Cell header>SITE</Cell><Cell>{report.site.name}</Cell>
               <Cell header>DATE</Cell><Cell>{formatDate(report.date)}</Cell>
@@ -122,7 +122,7 @@ export function ReportView({ report }: { report: ReportViewData }) {
           <tbody>
             <tr><Cell header colSpan={7}>LABOUR ATTENDANCE</Cell></tr>
             <tr>
-              {["SL.NO", "CUSTOMER'S NAME", "SKILLED", "UNSKILLED (M)", "UNSKILLED (F)", "WORK DONE", "REMARKS"].map((head) => (
+              {["SL.NO", "WORK TYPE", "SKILLED", "UNSKILLED (M)", "UNSKILLED (F)", "WORK DONE", "REMARKS"].map((head) => (
                 <Cell key={head} header>{head}</Cell>
               ))}
             </tr>
@@ -149,16 +149,15 @@ export function ReportView({ report }: { report: ReportViewData }) {
 
         <table className="mt-4 w-full min-w-[860px] border-collapse">
           <tbody>
-            <tr><Cell header colSpan={7}>PAYMENT DETAILS</Cell></tr>
+            <tr><Cell header colSpan={6}>PAYMENT DETAILS</Cell></tr>
             <tr>
-              {["SL.NO", "LABOURS", "ITEM OF WORK", "NOS", "RATE", "PAYMENT", "REMARKS"].map((head) => (
+              {["SL.NO", "ITEM OF WORK", "NOS", "RATE", "PAYMENT", "REMARKS"].map((head) => (
                 <Cell key={head} header>{head}</Cell>
               ))}
             </tr>
             {report.labourPayments.map((payment, index) => (
               <tr key={payment.id}>
                 <Cell>{index + 1}</Cell>
-                <Cell>{payment.labourType}</Cell>
                 <Cell>{payment.itemOfWork ?? "-"}</Cell>
                 <Cell>{payment.nos}</Cell>
                 <Cell>{formatCurrency(Number(payment.rate))}</Cell>
@@ -166,7 +165,7 @@ export function ReportView({ report }: { report: ReportViewData }) {
                 <Cell>{payment.remarks ?? "-"}</Cell>
               </tr>
             ))}
-            <tr><Cell header colSpan={5}>TOTAL</Cell><Cell>{formatCurrency(paymentTotal)}</Cell><Cell>-</Cell></tr>
+            <tr><Cell header colSpan={4}>TOTAL</Cell><Cell>{formatCurrency(paymentTotal)}</Cell><Cell>-</Cell></tr>
           </tbody>
         </table>
 

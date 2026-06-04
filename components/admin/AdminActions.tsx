@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, forwardRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Eye, Loader2, Pencil, Power, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -26,27 +26,25 @@ type ActionButtonProps = {
   type?: "button" | "submit" | undefined;
 };
 
-export function HudButton({
-  children,
-  className,
-  disabled,
-  onClick,
-  type = "button",
-}: ActionButtonProps) {
-  return (
-    <button
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 border border-[#333] bg-transparent px-3 text-xs uppercase tracking-widest text-[#888] transition-colors duration-150 hover:border-white hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+export const HudButton = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+  ({ children, className, disabled, type = "button", ...props }, ref) => {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        disabled={disabled}
+        className={cn(
+          "inline-flex h-9 items-center justify-center gap-2 border border-[#333] bg-transparent px-3 text-xs uppercase tracking-widest text-[#888] transition-colors duration-150 hover:border-white hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  }
+);
+HudButton.displayName = "HudButton";
 
 export function HudInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -148,7 +146,7 @@ export function RejectReportDialog({ reportId }: { reportId: string }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
+        <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
           <Dialog.Title className="text-sm font-bold uppercase tracking-widest text-white">
             Reject Report
           </Dialog.Title>
@@ -194,9 +192,18 @@ type SiteForm = {
   location?: string | null | undefined;
 };
 
-export function SiteDialog({ site }: { site?: SiteForm | undefined }) {
+export function SiteDialog({
+  site,
+  supervisors = [],
+  assignedIds = [],
+}: {
+  site?: SiteForm | undefined;
+  supervisors?: SupervisorOption[] | undefined;
+  assignedIds?: string[] | undefined;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>(assignedIds);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -209,13 +216,14 @@ export function SiteDialog({ site }: { site?: SiteForm | undefined }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
+        <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
           <Dialog.Title className="text-sm font-bold uppercase tracking-widest text-white">
             {site ? "Edit Site" : "Add Site"}
           </Dialog.Title>
           <form
             className="mt-5 space-y-4"
             action={(formData) => {
+              selected.forEach((id) => formData.append("supervisorIds", id));
               startTransition(async () => {
                 const result = site?.id
                   ? await updateSite(site.id, formData)
@@ -232,6 +240,36 @@ export function SiteDialog({ site }: { site?: SiteForm | undefined }) {
           >
             <HudInput name="name" defaultValue={site?.name ?? ""} placeholder="Name" required />
             <HudInput name="location" defaultValue={site?.location ?? ""} placeholder="Location" />
+            
+            {supervisors.length > 0 && (
+              <div className="mt-4">
+                <span className="mb-2 block text-xs uppercase tracking-widest text-[#666]">
+                  Assign Supervisors
+                </span>
+                <div className="max-h-48 space-y-2 overflow-y-auto border border-[#222] bg-[#0a0a0a] p-3">
+                  {supervisors.map((supervisor) => (
+                    <label
+                      key={supervisor.id}
+                      className="flex cursor-pointer items-center gap-3 text-sm text-[#ccc]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(supervisor.id)}
+                        onChange={(event) => {
+                          setSelected((current) =>
+                            event.target.checked
+                              ? [...current, supervisor.id]
+                              : current.filter((id) => id !== supervisor.id),
+                          );
+                        }}
+                      />
+                      <span>{supervisor.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex justify-end gap-2">
               <HudButton onClick={() => setOpen(false)}>Cancel</HudButton>
               <HudButton type="submit" disabled={pending} className="border-white text-white">
@@ -296,7 +334,7 @@ export function ManageSupervisorsDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
+        <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
           <Dialog.Title className="text-sm font-bold uppercase tracking-widest text-white">
             Manage Supervisors
           </Dialog.Title>
@@ -370,7 +408,7 @@ export function SupervisorDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
+        <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#222] bg-[#111] p-5">
           <Dialog.Title className="text-sm font-bold uppercase tracking-widest text-white">
             {user ? "Edit Supervisor" : "Add Supervisor"}
           </Dialog.Title>

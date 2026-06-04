@@ -150,10 +150,7 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
                 ))}
               </select>
             </label>
-            <label>
-              <span className={labelClass}>PROJECT NAME</span>
-              <input {...register("projectName")} className={inputClass} />
-            </label>
+
             <label>
               <span className={labelClass}>LOCATION</span>
               <input {...register("location")} className={inputClass} />
@@ -206,16 +203,7 @@ export function ReportForm({ sites, supervisorName, report }: ReportFormProps) {
           <MaterialTable />
         </div>
 
-        <section className="grid gap-4 border border-[#222] bg-[#111] p-4 md:grid-cols-2">
-          <div>
-            <span className={labelClass}>SUPERVISOR NAME</span>
-            <p className="text-sm text-[#444]">{supervisorName}</p>
-          </div>
-          <label>
-            <span className={labelClass}>SIGNATURE</span>
-            <input className={inputClass} placeholder="TYPE FULL NAME AS SIGNATURE" />
-          </label>
-        </section>
+        
 
         <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#222] bg-[#0a0a0a] px-6 py-4 lg:left-64">
           <div className="mx-auto flex max-w-7xl justify-between gap-3">

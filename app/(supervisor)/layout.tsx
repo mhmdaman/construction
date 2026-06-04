@@ -55,7 +55,7 @@ export default async function SupervisorLayout({ children }: { children: React.R
         <Sidebar navItems={navItems} userName={user.name} rejectedCount={rejectedCount} />
         <div className="min-w-0 flex-1">
           <Header
-            breadcrumbs={["MANJUMMEL", "SUPERVISOR"]}
+            breadcrumbs={["SITESYNC", "SUPERVISOR"]}
             user={{ name: user.name, role: user.role }}
             navItems={navItems}
             rejectedCount={rejectedCount}

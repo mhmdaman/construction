@@ -34,11 +34,6 @@ const columns: ColumnDef<ReportData>[] = [
     header: "Type",
   },
   {
-    accessorKey: "projectName",
-    header: "Project",
-    cell: ({ row }) => row.original.projectName || "-",
-  },
-  {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => <StatusBadge status={row.original.status} />,
@@ -58,7 +53,7 @@ const columns: ColumnDef<ReportData>[] = [
           </Link>
           {canEdit && (
             <Link
-              href={`/supervisor/reports/${row.original.id}/edit`}
+              href={`/supervisor/reports/${row.original.id}`}
               className="text-xs uppercase tracking-widest text-[#666] hover:text-white transition-colors"
             >
               Edit
@@ -75,8 +70,8 @@ export function RecentReportsTable({ data }: { data: ReportData[] }) {
     <DataTable
       columns={columns}
       data={data}
-      searchPlaceholder="Search projects..."
-      searchColumn="projectName"
+      searchPlaceholder="Search by type..."
+      searchColumn="reportType"
       emptyMessage="No recent reports found"
     />
   );

@@ -79,7 +79,6 @@ export function ReportsTable({ reports }: { reports: AdminReportRow[] }) {
 
   const columns: ColumnDef<AdminReportRow>[] = [
     { accessorKey: "date", header: "DATE", cell: ({ row }) => formatDateShort(row.original.date) },
-    { accessorKey: "projectName", header: "PROJECT", cell: ({ row }) => row.original.projectName ?? "-" },
     { header: "SITE", cell: ({ row }) => row.original.site.name },
     { header: "SUPERVISOR", cell: ({ row }) => row.original.supervisor.name },
     { accessorKey: "reportType", header: "TYPE" },
