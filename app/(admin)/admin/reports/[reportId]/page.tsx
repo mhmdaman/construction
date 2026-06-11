@@ -16,12 +16,22 @@ function Cell({ children, header = false, colSpan }: { children: React.ReactNode
       colSpan={colSpan}
       className={
         header
-          ? "border border-[#222] bg-[#1a1a1a] p-2 text-xs uppercase tracking-widest text-[#666]"
+          ? "border border-[#222] bg-[#1a1a1a] p-2 text-xs uppercase tracking-widest text-[#666] whitespace-nowrap"
           : "border border-[#222] p-2 text-sm text-[#ccc]"
       }
     >
       {children}
     </td>
+  );
+}
+
+function ScrollableTable({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="-mx-4 px-4 overflow-x-auto md:mx-0 md:px-0">
+      <div className="min-w-[600px]">
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -64,77 +74,89 @@ export default async function ReportDetailPage({ params }: ReportDetailProps) {
         </p>
       ) : null}
 
-      <div className="border border-[#222] bg-[#111] p-4">
-        <table className="w-full border-collapse">
-          <tbody>
-            <tr><Cell header colSpan={4}><div className="text-center text-white">DAILY SITE REPORTS</div></Cell></tr>
+      <div className="border border-[#222] bg-[#111] p-4 overflow-hidden">
+        <ScrollableTable>
+          <table className="w-full border-collapse">
+            <tbody>
+              <tr><Cell header colSpan={4}><div className="text-center text-white">DAILY SITE REPORTS</div></Cell></tr>
 
-            <tr><Cell header>LOCATION</Cell><Cell>{report.location ?? report.site.location ?? "-"}</Cell><Cell header>DATE</Cell><Cell>{formatDate(report.date)}</Cell></tr>
-          </tbody>
-        </table>
+              <tr><Cell header>LOCATION</Cell><Cell>{report.location ?? report.site.location ?? "-"}</Cell><Cell header>DATE</Cell><Cell>{formatDate(report.date)}</Cell></tr>
+            </tbody>
+          </table>
+        </ScrollableTable>
 
-        <table className="mt-4 w-full border-collapse">
-          <tbody>
-            <tr><Cell header>WORKS PLANNED FOR THE DAY</Cell><Cell header>WORKS COMPLETED</Cell></tr>
-            <tr>
-              <Cell><div className="min-h-28">{report.worksPlanned ?? "-"}</div></Cell>
-              <Cell><div className="min-h-28">{report.worksCompleted ?? "-"}</div></Cell>
-            </tr>
-          </tbody>
-        </table>
-
-        <table className="mt-4 w-full border-collapse">
-          <tbody>
-            <tr><Cell header colSpan={7}>LABOUR ATTENDANCE</Cell></tr>
-            <tr>
-              {["SL.NO", "CUSTOMER'S NAME", "SKILLED", "UNSKILLED (M)", "UNSKILLED (F)", "PARTICULARS OF WORK DONE", "REMARKS"].map((head) => <Cell key={head} header>{head}</Cell>)}
-            </tr>
-            {report.labourEntries.map((entry) => (
-              <tr key={entry.id}>
-                <Cell>{entry.slNo}</Cell><Cell>{entry.customerName ?? "-"}</Cell><Cell>{entry.skilledLabour}</Cell><Cell>{entry.unskilledMale}</Cell><Cell>{entry.unskilledFemale}</Cell><Cell>{entry.workDone ?? "-"}</Cell><Cell>{entry.remarks ?? "-"}</Cell>
+        <ScrollableTable>
+          <table className="mt-4 w-full border-collapse">
+            <tbody>
+              <tr><Cell header>WORKS PLANNED FOR THE DAY</Cell><Cell header>WORKS COMPLETED</Cell></tr>
+              <tr>
+                <Cell><div className="min-h-28">{report.worksPlanned ?? "-"}</div></Cell>
+                <Cell><div className="min-h-28">{report.worksCompleted ?? "-"}</div></Cell>
               </tr>
-            ))}
-            <tr><Cell header colSpan={2}>TOTAL</Cell><Cell>{skilledTotal}</Cell><Cell>{maleTotal}</Cell><Cell>{femaleTotal}</Cell><Cell colSpan={2}>-</Cell></tr>
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </ScrollableTable>
 
-        <table className="mt-4 w-full border-collapse">
-          <tbody>
-            <tr><Cell header colSpan={7}>PAYMENT DETAILS</Cell></tr>
-            <tr>{["SL.NO", "ITEM OF WORK", "NOS", "RATE", "PAYMENT", "REMARKS"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
-            {report.labourPayments.map((payment, index) => (
-              <tr key={payment.id}>
-                <Cell>{index + 1}</Cell><Cell>{payment.itemOfWork ?? "-"}</Cell><Cell>{payment.nos}</Cell><Cell>{formatCurrency(Number(payment.rate))}</Cell><Cell>{formatCurrency(Number(payment.payment))}</Cell><Cell>{payment.remarks ?? "-"}</Cell>
+        <ScrollableTable>
+          <table className="mt-4 w-full border-collapse">
+            <tbody>
+              <tr><Cell header colSpan={7}>LABOUR ATTENDANCE</Cell></tr>
+              <tr>
+                {["SL.NO", "CUSTOMER'S NAME", "SKILLED", "UNSKILLED (M)", "UNSKILLED (F)", "PARTICULARS OF WORK DONE", "REMARKS"].map((head) => <Cell key={head} header>{head}</Cell>)}
               </tr>
-            ))}
-            <tr><Cell header colSpan={4}>TOTAL</Cell><Cell>{formatCurrency(paymentTotal)}</Cell><Cell>-</Cell></tr>
-          </tbody>
-        </table>
+              {report.labourEntries.map((entry) => (
+                <tr key={entry.id}>
+                  <Cell>{entry.slNo}</Cell><Cell>{entry.customerName ?? "-"}</Cell><Cell>{entry.skilledLabour}</Cell><Cell>{entry.unskilledMale}</Cell><Cell>{entry.unskilledFemale}</Cell><Cell>{entry.workDone ?? "-"}</Cell><Cell>{entry.remarks ?? "-"}</Cell>
+                </tr>
+              ))}
+              <tr><Cell header colSpan={2}>TOTAL</Cell><Cell>{skilledTotal}</Cell><Cell>{maleTotal}</Cell><Cell>{femaleTotal}</Cell><Cell colSpan={2}>-</Cell></tr>
+            </tbody>
+          </table>
+        </ScrollableTable>
+
+        <ScrollableTable>
+          <table className="mt-4 w-full border-collapse">
+            <tbody>
+              <tr><Cell header colSpan={7}>PAYMENT DETAILS</Cell></tr>
+              <tr>{["SL.NO", "ITEM OF WORK", "NOS", "RATE", "PAYMENT", "REMARKS"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
+              {report.labourPayments.map((payment, index) => (
+                <tr key={payment.id}>
+                  <Cell>{index + 1}</Cell><Cell>{payment.itemOfWork ?? "-"}</Cell><Cell>{payment.nos}</Cell><Cell>{formatCurrency(Number(payment.rate))}</Cell><Cell>{formatCurrency(Number(payment.payment))}</Cell><Cell>{payment.remarks ?? "-"}</Cell>
+                </tr>
+              ))}
+              <tr><Cell header colSpan={4}>TOTAL</Cell><Cell>{formatCurrency(paymentTotal)}</Cell><Cell>-</Cell></tr>
+            </tbody>
+          </table>
+        </ScrollableTable>
 
         <div className="mt-4 grid gap-4 xl:grid-cols-2">
-          <table className="w-full border-collapse">
-            <tbody>
-              <tr><Cell header colSpan={4}>MATERIAL RECEIVED</Cell></tr>
-              <tr>{["SL.NO", "ITEMS", "SUPPLIER", "QTY"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
-              {report.materialsReceived.map((material) => (
-                <tr key={material.id}><Cell>{material.slNo}</Cell><Cell>{material.item}</Cell><Cell>{material.supplier ?? "-"}</Cell><Cell>{material.qty ?? "-"}</Cell></tr>
-              ))}
-            </tbody>
-          </table>
-          <table className="w-full border-collapse">
-            <tbody>
-              <tr><Cell header colSpan={4}>MATERIAL CONSUMPTION</Cell></tr>
-              <tr>{["SL.NO", "ITEM", "CONS.", "WORK"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
-              {report.materialsConsumed.map((material) => (
-                <tr key={material.id}><Cell>{material.slNo}</Cell><Cell>{material.item}</Cell><Cell>{material.consumption ?? "-"}</Cell><Cell>{material.work ?? "-"}</Cell></tr>
-              ))}
-            </tbody>
-          </table>
+          <ScrollableTable>
+            <table className="w-full border-collapse">
+              <tbody>
+                <tr><Cell header colSpan={4}>MATERIAL RECEIVED</Cell></tr>
+                <tr>{["SL.NO", "ITEMS", "SUPPLIER", "QTY"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
+                {report.materialsReceived.map((material) => (
+                  <tr key={material.id}><Cell>{material.slNo}</Cell><Cell>{material.item}</Cell><Cell>{material.supplier ?? "-"}</Cell><Cell>{material.qty ?? "-"}</Cell></tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollableTable>
+          <ScrollableTable>
+            <table className="w-full border-collapse">
+              <tbody>
+                <tr><Cell header colSpan={4}>MATERIAL CONSUMPTION</Cell></tr>
+                <tr>{["SL.NO", "ITEM", "CONS.", "WORK"].map((head) => <Cell key={head} header>{head}</Cell>)}</tr>
+                {report.materialsConsumed.map((material) => (
+                  <tr key={material.id}><Cell>{material.slNo}</Cell><Cell>{material.item}</Cell><Cell>{material.consumption ?? "-"}</Cell><Cell>{material.work ?? "-"}</Cell></tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollableTable>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 text-sm text-[#ccc]">
+        <div className="mt-8 grid grid-cols-1 gap-4 text-sm text-[#ccc] sm:grid-cols-2">
           <div>Name of Supervisor: {report.supervisor.name}</div>
-          <div className="text-right">Signature: __________________</div>
+          <div className="sm:text-right">Signature: __________________</div>
         </div>
       </div>
     </div>
